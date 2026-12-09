@@ -1,48 +1,70 @@
 # eco-retail-import-validator
 
-A typed batch-import pipeline with schema validation, normalization, and rejection reporting.
+A TypeScript CSV preflight tool for retail product catalogs. It parses quoted CSV safely, normalizes product fields, and returns row/line-specific validation issues without writing or importing data.
 
-## Domain
+## What it validates
 
-This repository implements a concrete retail commerce design around products and order records.
+- Required headers: `sku,name,category,price,quantity`; optional `description`.
+- Non-empty product names and categories, SKU format and case-insensitive uniqueness.
+- Non-negative prices with at most two decimal places (maximum 1,000,000).
+- Whole-number quantities from 0 to 100,000.
+- CSV quoting, escaped quotes, line endings, row width, and bounded request size.
 
-## Architecture
+Valid rows are returned as normalized records; invalid rows include deterministic issue codes and physical CSV line numbers. Nothing is persisted or sent to an external service.
 
-- Domain-specific entity validation
-- Atomic JSON persistence with startup recovery
-- Immutable audit history
-- REST-style HTTP endpoints
-- Dependency-free runtime
-- Focused unit/integration tests
-- GitHub Actions CI
+## Run locally
 
-## API
-
-Start with:
+Requires Node.js 22 or later. TypeScript is used at build time; the HTTP runtime uses Node.js built-ins.
 
 ```powershell
 npm ci
+npm run lint
+npm run typecheck
+npm run build
+npm test
 npm start
 ```
 
-- `GET /health`
-- `GET /products`
-- `POST /products`
+The service listens on `http://127.0.0.1:4173` by default; set `PORT` to change it.
 
-Example:
+### Validate a catalog
 
-```powershell
-curl.exe -H "Content-Type: application/json" -d "{\"id\":\"demo-1\",\"status\":\"active\"}" http://127.0.0.1:4173/products
+Create `products.csv`:
+
+```csv
+sku,name,category,price,quantity,description
+TEA-001,"Green tea, loose leaf",Pantry,4.50,12,"Loose ""leaf"" tea"
 ```
 
-## Tests
+Then submit it:
 
 ```powershell
-npm ci
+curl.exe -H "Content-Type: text/csv" --data-binary "@products.csv" http://127.0.0.1:4173/imports/validate
+```
+
+The endpoint responds with `scannedRows`, `validRows`, `invalidRows`, `accepted`, and `issues`. File size is limited to 1,000,000 bytes and imports to 5,000 data rows. Malformed CSV or exceeded request limits return 4xx responses; row-level validation issues are returned as a report with HTTP 200.
+
+## API
+
+- `GET /health` — service status.
+- `GET /schema` — required/optional headers and max upload size.
+- `POST /imports/validate` — CSV body with `Content-Type: text/csv`.
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for parsing, validation, limits, and API error behavior. The [project guide](https://simoouahbiGHALINOA.github.io/eco-retail-import-validator/) is published from `docs/`.
+
+## Validate
+
+```powershell
+npm run lint
+npm run typecheck
+npm run build
 npm test
-npm run check
 ```
+
+Tests exercise quoting, normalization, duplicate SKUs, numeric boundaries, malformed CSV, row/byte limits, and the HTTP API.
 
 ## Scope
 
-This is a complete standalone starter with real validation and persistence. It is not a hosted SaaS deployment, and external identity, scaling, and operator integrations are intentionally not included.
+This is a validation/preflight service, not an inventory database or importer. It deliberately does not save accepted rows, resolve vendor-specific column aliases, or apply catalog changes.
