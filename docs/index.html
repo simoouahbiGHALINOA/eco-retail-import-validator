@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A bounded CSV preflight validator for retail product catalogs.">
+  <title>Retail Catalog Preflight | ECO-SYS</title>
+  <style>
+    :root { color-scheme: light; --ink: #20283a; --muted: #59677a; --blue: #3158b8; --paper: #f3f5fb; --line: #dce2f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+    main { width: min(940px, calc(100% - 32px)); margin: 48px auto; }
+    header { padding: 38px; border-radius: 22px; background: #e6ebff; border: 1px solid var(--line); }
+    .eyebrow { color: var(--blue); font-size: .8rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; }
+    h2 { margin-top: 32px; }
+    p { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 22px 0; }
+    article { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    article h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    code, pre { font-family: ui-monospace, Consolas, monospace; }
+    pre { overflow-x: auto; padding: 18px; border-radius: 12px; background: #20283a; color: #f5f7ff; }
+    a { color: var(--blue); font-weight: 650; }
+    .note { border-left: 4px solid #d59a28; padding-left: 14px; }
+    @media (max-width: 600px) { main { margin: 20px auto; } header { padding: 24px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">ECO-SYS · Retail data quality</div>
+    <h1>Catch catalog issues before import.</h1>
+    <p>Preflight a product CSV against a clear retail schema. Get accepted rows, duplicate-SKU checks, and actionable issues with their source lines—without persisting the upload.</p>
+  </header>
+  <section class="grid" aria-label="Validator capabilities">
+    <article><h2>CSV-aware parsing</h2><p>Quoted commas, escaped quotes, CRLF, and multiline descriptions are parsed deliberately, not split naively.</p></article>
+    <article><h2>Retail rules</h2><p>Check SKU uniqueness, product labels, decimal prices, and non-negative whole-unit quantities.</p></article>
+    <article><h2>Upload limits</h2><p>Requests are capped at 1 MB and 5,000 data rows to keep validation bounded and predictable.</p></article>
+  </section>
+  <h2>Validate a file</h2>
+  <p>Start the Node.js service and send a CSV using the published header schema.</p>
+  <pre><code>curl -H "Content-Type: text/csv" \
+  --data-binary "@products.csv" \
+  http://127.0.0.1:4173/imports/validate</code></pre>
+  <p>Each report includes accepted normalized rows, counts, and row/line/field issue details. A report is a preflight result only; it does not apply catalog changes.</p>
+  <p class="note">No upload is stored. Integrators decide whether a report with invalid rows can proceed.</p>
+  <p><a href="architecture.md">Read the schema and architecture</a> · <a href="../README.md">Repository and setup guide</a></p>
+</main>
+</body>
+</html>
