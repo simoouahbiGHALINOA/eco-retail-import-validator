@@ -1,5 +1,5 @@
 {
-  "name": "eco-retail-import-validator",
+  "name": "@eco/retail-import-validator",
   "version": "1.0.0",
   "private": true,
   "type": "module",
